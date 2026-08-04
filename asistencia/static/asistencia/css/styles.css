@@ -1,0 +1,394 @@
+/* ============================================================
+   SCAE - Sistema de Control de Asistencias de Estudiantes
+   Temática gamer: Fondo #050505 · Morado eléctrico #7b2cbf
+   Neón violeta #9d4edd · Blanco para textos
+   ============================================================ */
+
+:root {
+    --scae-black: #050505;
+    --scae-purple: #7b2cbf;
+    --scae-violet: #9d4edd;
+    --scae-light: #c77dff;
+    --scae-ghost: #e0aaff;
+    --scae-white: #f5f3ff;
+    --scae-danger: #f43f5e;
+    --scae-success: #34d399;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--scae-black);
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    color: var(--scae-white);
+    overflow-x: hidden;
+}
+
+/* Fondo con rejilla + viñeta, muy "arcade" */
+.grid-overlay {
+    background-image:
+        radial-gradient(circle at 50% -10%, rgba(157, 78, 221, 0.16), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(123, 44, 191, 0.12), transparent 45%),
+        linear-gradient(rgba(157, 78, 221, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(157, 78, 221, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+/* Tarjetas glassmorphism */
+.glass-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(199, 125, 255, 0.16);
+    border-radius: 2.5rem;
+    box-shadow: 0 0 0 1px rgba(123, 44, 191, 0.08), 0 30px 70px -20px rgba(0, 0, 0, 0.8);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.glass-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(199, 125, 255, 0.4);
+    box-shadow: 0 0 0 1px rgba(123, 44, 191, 0.2), 0 30px 80px -20px rgba(0, 0, 0, 0.9),
+        0 0 46px -6px rgba(123, 44, 191, 0.5);
+}
+
+/* Resplandor morado */
+.glow-purple {
+    box-shadow: 0 0 24px -4px rgba(123, 44, 191, 0.65), 0 0 60px -12px rgba(157, 78, 221, 0.45);
+}
+
+.glow-strong {
+    box-shadow: 0 0 18px -2px rgba(157, 78, 221, 0.9), 0 0 70px -8px rgba(123, 44, 191, 0.7);
+}
+
+.glow-danger {
+    box-shadow: 0 0 22px -4px rgba(244, 63, 94, 0.7);
+}
+
+/* Texto neón */
+.neon-text {
+    color: var(--scae-white);
+    text-shadow: 0 0 8px rgba(199, 125, 255, 0.8), 0 0 24px rgba(157, 78, 221, 0.6),
+        0 0 48px rgba(123, 44, 191, 0.45);
+}
+
+.neon-danger-text {
+    color: #fda4af;
+    text-shadow: 0 0 10px rgba(244, 63, 94, 0.85), 0 0 30px rgba(244, 63, 94, 0.5);
+}
+
+/* Gradiente de texto */
+.text-gradient {
+    background: linear-gradient(90deg, #c77dff, #e0aaff, #9d4edd, #c77dff);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradient-shift 6s linear infinite;
+}
+
+/* Botón neón principal */
+.btn-neon {
+    background: linear-gradient(135deg, #7b2cbf 0%, #9d4edd 100%);
+    box-shadow: 0 0 20px -4px rgba(157, 78, 221, 0.8), 0 12px 30px -10px rgba(123, 44, 191, 0.7);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-neon:hover {
+    box-shadow: 0 0 34px -2px rgba(199, 125, 255, 0.95), 0 16px 40px -10px rgba(123, 44, 191, 0.8);
+    transform: translateY(-2px) scale(1.01);
+}
+
+.btn-neon:active {
+    transform: translateY(0) scale(0.99);
+}
+
+/* Inputs */
+.input-neon {
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid rgba(199, 125, 255, 0.2);
+    color: var(--scae-white);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.input-neon:focus {
+    outline: none;
+    border-color: #9d4edd;
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 0 0 4px rgba(123, 44, 191, 0.25), 0 0 26px -6px rgba(157, 78, 221, 0.8);
+}
+
+.input-neon.input-error {
+    border-color: var(--scae-danger);
+    box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.18), 0 0 24px -6px rgba(244, 63, 94, 0.7);
+    animation: shake 0.4s ease;
+}
+
+/* Avisos de estado */
+.alert-danger {
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    color: #fda4af;
+    box-shadow: 0 0 28px -8px rgba(244, 63, 94, 0.6);
+    text-shadow: 0 0 12px rgba(244, 63, 94, 0.4);
+}
+
+.alert-success {
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #a7f3d0;
+    box-shadow: 0 0 28px -8px rgba(52, 211, 153, 0.55);
+}
+
+/* Chip de PIN en historial */
+.pin-chip {
+    font-family: "Orbitron", monospace;
+    background: rgba(123, 44, 191, 0.22);
+    border: 1px solid rgba(199, 125, 255, 0.35);
+    color: var(--scae-ghost);
+    text-shadow: 0 0 8px rgba(199, 125, 255, 0.7);
+    letter-spacing: 0.35em;
+}
+
+/* Fila del historial */
+.row-hover:hover {
+    background: rgba(123, 44, 191, 0.12) !important;
+    box-shadow: inset 0 0 24px -12px rgba(157, 78, 221, 0.7);
+}
+
+/* ======================== ZONA DE PELIGRO ======================== */
+
+.danger-zone {
+    position: relative;
+    border-radius: 2.5rem;
+    padding: 2rem;
+    background:
+        linear-gradient(145deg, rgba(30, 3, 15, 0.92), rgba(10, 2, 20, 0.92)),
+        radial-gradient(circle at 90% 10%, rgba(244, 63, 94, 0.16), transparent 45%),
+        radial-gradient(circle at 10% 90%, rgba(147, 51, 234, 0.18), transparent 45%);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    box-shadow:
+        0 0 0 1px rgba(147, 51, 234, 0.18),
+        0 0 34px -8px rgba(244, 63, 94, 0.55),
+        0 0 60px -12px rgba(147, 51, 234, 0.45),
+        inset 0 0 40px -20px rgba(244, 63, 94, 0.4);
+    animation: danger-pulse 3.2s ease-in-out infinite;
+}
+
+.danger-zone-card {
+    background: linear-gradient(145deg, rgba(244, 63, 94, 0.06), rgba(147, 51, 234, 0.07));
+    border: 1px solid rgba(244, 63, 94, 0.3);
+    border-radius: 1.75rem;
+    box-shadow: inset 0 0 30px -18px rgba(244, 63, 94, 0.6);
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.danger-zone-card:hover {
+    border-color: rgba(244, 63, 94, 0.6);
+    box-shadow: inset 0 0 30px -16px rgba(244, 63, 94, 0.8), 0 0 26px -8px rgba(244, 63, 94, 0.5);
+}
+
+.danger-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.5rem 1.25rem;
+    font-family: "Orbitron", sans-serif;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.25em;
+    color: #fecdd3;
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    box-shadow: 0 0 18px -4px rgba(244, 63, 94, 0.7);
+    text-shadow: 0 0 10px rgba(244, 63, 94, 0.8);
+}
+
+@keyframes danger-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 1px rgba(147, 51, 234, 0.18), 0 0 30px -8px rgba(244, 63, 94, 0.5),
+            0 0 60px -12px rgba(147, 51, 234, 0.45), inset 0 0 40px -20px rgba(244, 63, 94, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.25), 0 0 46px -6px rgba(244, 63, 94, 0.75),
+            0 0 90px -10px rgba(147, 51, 234, 0.6), inset 0 0 50px -18px rgba(244, 63, 94, 0.55);
+    }
+}
+
+.btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 1.25rem;
+    padding: 0.9rem 1.5rem;
+    font-family: "Orbitron", sans-serif;
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    color: #fff1f2;
+    background: linear-gradient(135deg, #e11d48 0%, #7e22ce 100%);
+    box-shadow: 0 0 22px -4px rgba(244, 63, 94, 0.7), 0 0 40px -8px rgba(147, 51, 234, 0.6);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-danger:hover {
+    box-shadow: 0 0 34px -2px rgba(244, 63, 94, 0.95), 0 0 60px -8px rgba(147, 51, 234, 0.8);
+    transform: translateY(-2px) scale(1.01);
+}
+
+.btn-danger:active {
+    transform: translateY(0) scale(0.99);
+}
+
+.btn-trash {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.5rem;
+    width: 2.5rem;
+    border-radius: 9999px;
+    font-size: 0.95rem;
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.1);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    transition: all 0.3s ease;
+}
+
+.btn-trash:hover {
+    color: #fff1f2;
+    background: rgba(244, 63, 94, 0.3);
+    border-color: rgba(244, 63, 94, 0.7);
+    box-shadow: 0 0 18px -4px rgba(244, 63, 94, 0.8);
+    transform: scale(1.08) rotate(-6deg);
+}
+
+/* ============================ ANIMACIONES ============================ */
+
+@keyframes gradient-shift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+}
+
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-up {
+    animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+
+@keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 20px -4px rgba(157, 78, 221, 0.7), 0 0 60px -12px rgba(123, 44, 191, 0.5); }
+    50% { box-shadow: 0 0 40px -2px rgba(199, 125, 255, 0.95), 0 0 90px -10px rgba(123, 44, 191, 0.8); }
+}
+
+.animate-glow-pulse {
+    animation: glow-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes float-y {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+.animate-float {
+    animation: float-y 5s ease-in-out infinite;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+}
+
+@keyframes pop-in {
+    0% { transform: scale(0.4); opacity: 0; }
+    60% { transform: scale(1.12); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-pop-in {
+    animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes check-draw {
+    0% { stroke-dashoffset: 48; opacity: 0; }
+    40% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.check-path {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: check-draw 0.7s ease 0.15s forwards;
+}
+
+@keyframes blink-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+.animate-blink-soft {
+    animation: blink-soft 1.6s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+    to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+    animation: spin-slow 7s linear infinite;
+}
+
+@keyframes scanline {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(700%); }
+}
+
+.scanline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 60px;
+    background: linear-gradient(180deg, transparent, rgba(199, 125, 255, 0.12), transparent);
+    animation: scanline 4s linear infinite;
+    pointer-events: none;
+}
+
+/* Fila de la tabla estado activa */
+.pulse-dot {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+    animation: pulse-dot 1.8s ease-out infinite;
+}
+
+@keyframes pulse-dot {
+    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+    70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+/* Disminuir animaciones si el usuario lo prefiere */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

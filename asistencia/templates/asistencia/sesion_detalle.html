@@ -1,0 +1,163 @@
+{% extends "asistencia/base.html" %}
+{% load static %}
+
+{% block title %}SCAE | Sesión {{ sesion.pin }}{% endblock %}
+
+{% block content %}
+<div class="animate-fade-up">
+
+    <!-- ==================== PANTALLA GIGANTE DEL PIN ==================== -->
+    <div class="rounded-4xl glass-card relative overflow-hidden p-10 text-center scanline {% if activa %}animate-glow-pulse{% endif %}">
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-scae-purple/20 via-transparent to-transparent"></div>
+        <div class="relative z-10">
+            <p class="font-display text-[11px] font-bold uppercase tracking-[0.5em] text-scae-light">
+                {% if activa %}&#128640; Misión iniciada&#128640;{% else %}&#9940; Misión finalizada{% endif %}
+            </p>
+
+            <h1 class="mt-4 font-display text-2xl font-black tracking-wide text-white sm:text-3xl">
+                {{ sesion.curso.nombre|upper }}
+            </h1>
+
+            <p class="mt-2 text-xs uppercase tracking-[0.3em] text-scae-ghost/60">
+                Proyecta este código a tus estudiantes
+            </p>
+
+            <div class="mx-auto mt-8 inline-flex flex-col items-center gap-4">
+                <div class="rounded-4xl bg-scae-black/70 px-8 py-6 ring-2 ring-scae-light/50 glow-strong sm:px-16 sm:py-8">
+                    <span id="pin-gigante" class="font-display text-6xl font-black tracking-[0.3em] text-scae-ghost neon-text sm:text-8xl">
+                        {{ sesion.pin }}
+                    </span>
+                </div>
+
+                <div id="countdown" class="font-mono text-sm font-bold tracking-widest text-scae-light"
+                     data-expiracion="{{ sesion.fecha_expiracion|date:'c' }}"
+                     data-activa="{{ activa|yesno:'true,false' }}">
+                </div>
+            </div>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+                {% if activa %}
+                <form method="post" onsubmit="return confirm('¿Cerrar esta sesión? El PIN dejará de ser válido.');">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="cerrar">
+                    <button type="submit"
+                            class="rounded-full bg-rose-500/15 px-6 py-3 text-sm font-bold text-rose-300 ring-1 ring-rose-400/40 transition-all duration-300 hover:bg-rose-500/30 hover:glow-danger">
+                        &#9940; Cerrar sesión
+                    </button>
+                </form>
+                {% else %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="abrir">
+                    <button type="submit"
+                            class="rounded-full bg-emerald-400/15 px-6 py-3 text-sm font-bold text-emerald-300 ring-1 ring-emerald-400/40 transition-all duration-300 hover:bg-emerald-400/30">
+                        &#9654; Reactivar sesión
+                    </button>
+                </form>
+                {% endif %}
+
+                <a href="{% url 'asistencia:reporte_sesion' sesion.pk %}"
+                   class="rounded-full bg-white/5 px-6 py-3 text-sm font-bold text-scae-white ring-1 ring-scae-light/30 transition-all duration-300 hover:bg-white/10 hover:glow-purple">
+                    &#11015; Descargar reporte CSV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LISTA DE ASISTENCIA ==================== -->
+    <div class="mt-8 rounded-4xl glass-card p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="font-display text-xl font-bold text-white">ESTUDIANTES REGISTRADOS</h2>
+                <p class="mt-1 text-sm text-scae-ghost/70">Asistencia en vivo de la sesión.</p>
+            </div>
+            <span class="rounded-full bg-scae-purple/20 px-5 py-2 font-display text-sm font-bold text-scae-light ring-1 ring-scae-light/30">
+                {{ registros|length }} / total
+            </span>
+        </div>
+
+        {% if registros %}
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {% for r in registros %}
+            <div class="rounded-3xl bg-scae-purple/10 p-5 ring-1 ring-scae-light/20 transition-all duration-300 hover:-translate-y-1 hover:bg-scae-purple/20 hover:glow-purple animate-fade-up" style="animation-delay: {{ forloop.counter0 }}0ms">
+                <div class="flex items-center gap-4">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-scae-purple to-scae-violet font-display text-sm font-black text-white">
+                        {{ forloop.counter }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate font-bold text-white">{{ r.estudiante.nombre }}</p>
+                        <p class="font-mono text-[11px] text-scae-ghost/60">{{ r.estudiante.dni }}</p>
+                    </div>
+                    <form method="post"
+                          action="{% url 'asistencia:eliminar_asistencia' r.pk %}"
+                          onsubmit="return confirm('¿Eliminar la asistencia de {{ r.estudiante.nombre }} ({{ r.estudiante.dni }})? Esta acción es irreversible.');">
+                        {% csrf_token %}
+                        <button type="submit"
+                                title="Eliminar asistencia"
+                                aria-label="Eliminar asistencia de {{ r.estudiante.nombre }}"
+                                class="btn-trash">
+                            <span>&#128465;</span>
+                        </button>
+                    </form>
+                </div>
+                <p class="mt-3 font-mono text-[11px] tracking-wider text-scae-light">
+                    &#9200; {{ r.hora_registro|date:"d/m/Y H:i:s" }}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="mt-6 rounded-3xl bg-scae-black/40 p-14 text-center ring-1 ring-scae-light/10">
+            <p class="text-4xl animate-float">&#128366;</p>
+            <p class="mt-4 font-display text-sm font-bold uppercase tracking-widest text-scae-ghost/70">
+                Sin asistencias todavía
+            </p>
+            <p class="mt-2 text-xs text-scae-ghost/50">
+                Los registros aparecerán aquí en tiempo real mientras los estudiantes ingresan el PIN.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mt-8 flex items-center justify-between">
+        <a href="{% url 'asistencia:docente' %}"
+           class="text-sm font-semibold text-scae-ghost/60 transition-colors hover:text-white">
+            &#8592; Volver al panel del docente
+        </a>
+        <a href="{% url 'asistencia:home' %}"
+           class="text-sm font-semibold text-scae-ghost/60 transition-colors hover:text-white">
+            Inicio &#8594;
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    "use strict";
+    var cd = document.getElementById("countdown");
+    var exp = new Date(cd.dataset.expiracion).getTime();
+    var activa = cd.dataset.activa === "true";
+
+    function pintar() {
+        if (!activa) {
+            cd.textContent = "SESIÓN CERRADA";
+            cd.classList.add("text-rose-300");
+            return;
+        }
+        var diff = exp - Date.now();
+        if (diff <= 0) {
+            cd.textContent = "PIN EXPIRADO";
+            cd.classList.add("text-rose-300");
+            return;
+        }
+        var m = Math.floor(diff / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        cd.textContent = "EXPIRA EN " + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+    pintar();
+    setInterval(pintar, 1000);
+})();
+</script>
+{% endblock %}

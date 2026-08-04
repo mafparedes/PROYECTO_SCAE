@@ -1,0 +1,253 @@
+{% extends "asistencia/base.html" %}
+
+{% block title %}SCAE | Panel docente{% endblock %}
+
+{% block content %}
+<div class="animate-fade-up">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="font-display text-[11px] font-bold uppercase tracking-[0.4em] text-scae-light">Zona de mando</p>
+            <h1 class="mt-2 font-display text-3xl font-black tracking-wide text-white neon-text sm:text-4xl">PANEL DEL DOCENTE</h1>
+        </div>
+        <a href="{% url 'asistencia:reporte_global' %}"
+           class="inline-flex items-center gap-2 rounded-full bg-white/5 px-5 py-2.5 text-sm font-bold text-scae-white ring-1 ring-scae-light/25 transition-all duration-300 hover:bg-white/10 hover:ring-scae-light/60">
+            <span>&#11015;</span> Reporte global CSV
+        </a>
+    </div>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[400px_1fr]">
+
+        <!-- ==================== CONTROL ==================== -->
+        <div class="space-y-6">
+            <div class="rounded-4xl glass-card p-8">
+                <div class="flex items-center gap-4">
+                    <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-scae-purple to-scae-violet text-2xl shadow-lg glow-purple">
+                        &#127922;
+                    </div>
+                    <div>
+                        <h2 class="font-display text-lg font-bold text-white">NUEVA SESIÓN DE CLASE</h2>
+                        <p class="text-xs text-scae-ghost/70">Se generará un PIN único al instante</p>
+                    </div>
+                </div>
+
+                <form method="post" class="mt-6 space-y-5">
+                    {% csrf_token %}
+                    <div>
+                        <label for="curso" class="mb-2 block text-xs font-bold uppercase tracking-widest text-scae-ghost/70">
+                            Unidad didáctica
+                        </label>
+                        <select id="curso" name="curso" required
+                                class="input-neon w-full rounded-3xl px-5 py-4 text-sm font-semibold">
+                            <option value="" selected disabled>-- Seleccionar curso --</option>
+                            {% for curso in cursos %}
+                                <option value="{{ curso.id }}" class="bg-scae-black">{{ curso.nombre }}</option>
+                            {% empty %}
+                                <option value="" disabled class="bg-scae-black">No hay cursos registrados (usa el admin)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="duracion" class="mb-2 block text-xs font-bold uppercase tracking-widest text-scae-ghost/70">
+                            Duración del PIN (minutos)
+                        </label>
+                        <select id="duracion" name="duracion_minutos"
+                                class="input-neon w-full rounded-3xl px-5 py-4 text-sm font-semibold">
+                            <option value="30">30 minutos</option>
+                            <option value="60" selected>60 minutos</option>
+                            <option value="90">90 minutos</option>
+                            <option value="120">120 minutos</option>
+                            <option value="240">240 minutos (bloque largo)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="btn-neon w-full rounded-4xl px-6 py-6 font-display text-lg font-black tracking-widest text-white">
+                        &#9654; INICIAR SESIÓN DE CLASE
+                    </button>
+                    <p class="text-center text-[11px] text-scae-ghost/50">
+                        Al iniciar verás el PIN en pantalla gigante para proyectarlo en clase.
+                    </p>
+                </form>
+            </div>
+
+            <!-- Resumen -->
+            <div class="rounded-4xl glass-card p-6">
+                <p class="font-display text-xs font-bold uppercase tracking-widest text-scae-ghost/70">Resumen de operación</p>
+                <dl class="mt-4 grid grid-cols-2 gap-4 text-center">
+                    <div class="rounded-3xl bg-scae-purple/15 p-4 ring-1 ring-scae-light/20">
+                        <dt class="text-[10px] uppercase tracking-widest text-scae-ghost/60">Cursos</dt>
+                        <dd class="mt-1 font-display text-2xl font-black text-scae-light">{{ cursos|length }}</dd>
+                    </div>
+                    <div class="rounded-3xl bg-scae-purple/15 p-4 ring-1 ring-scae-light/20">
+                        <dt class="text-[10px] uppercase tracking-widest text-scae-ghost/60">Sesiones activas</dt>
+                        <dd class="mt-1 font-display text-2xl font-black text-scae-light">{{ sesiones_activas|length }}</dd>
+                    </div>
+                    <div class="rounded-3xl bg-scae-purple/15 p-4 ring-1 ring-scae-light/20">
+                        <dt class="text-[10px] uppercase tracking-widest text-scae-ghost/60">Sesiones creadas</dt>
+                        <dd class="mt-1 font-display text-2xl font-black text-scae-light">{{ sesiones|length }}</dd>
+                    </div>
+                    <div class="rounded-3xl bg-scae-purple/15 p-4 ring-1 ring-scae-light/20">
+                        <dt class="text-[10px] uppercase tracking-widest text-scae-ghost/60">PINs</dt>
+                        <dd class="mt-1 font-display text-2xl font-black text-scae-light">{{ total_asistencias }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <!-- ==================== HISTORIAL ==================== -->
+        <div id="historial-sesiones" class="rounded-4xl glass-card p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-white">HISTORIAL DE SESIONES</h2>
+                    <p class="mt-1 text-sm text-scae-ghost/70">Todos los PINs generados y sus asistencias.</p>
+                </div>
+                <span class="rounded-full bg-scae-purple/20 px-4 py-1.5 font-display text-xs font-bold text-scae-light ring-1 ring-scae-light/30">
+                    {{ sesiones|length }} sesiones
+                </span>
+            </div>
+
+            <div class="mt-6 overflow-x-auto rounded-3xl border border-scae-light/15">
+                <table class="w-full min-w-[680px] text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-scae-light/15 bg-scae-purple/10 font-display text-[11px] font-bold uppercase tracking-widest text-scae-light">
+                            <th class="px-5 py-4">PIN</th>
+                            <th class="px-5 py-4">Curso</th>
+                            <th class="px-5 py-4">Fecha</th>
+                            <th class="px-5 py-4">Estado</th>
+                            <th class="px-5 py-4">Asistencias</th>
+                            <th class="px-5 py-4 text-right">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-scae-light/10">
+                        {% for sesion in sesiones %}
+                            <tr class="row-hover transition-all duration-300">
+                                <td class="px-5 py-4">
+                                    <span class="pin-chip inline-block rounded-2xl px-3 py-1.5 font-display text-sm font-bold">{{ sesion.pin }}</span>
+                                </td>
+                                <td class="px-5 py-4 font-semibold text-white">{{ sesion.curso.nombre }}</td>
+                                <td class="px-5 py-4 font-mono text-xs text-scae-ghost/70">{{ sesion.fecha|date:"d/m/Y H:i" }}</td>
+                                <td class="px-5 py-4">
+                                    {% if sesion.activa %}
+                                        <span class="inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/30">
+                                            <span class="pulse-dot h-2 w-2 rounded-full bg-emerald-400"></span>
+                                            Activa
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center gap-2 rounded-full bg-rose-400/10 px-3 py-1 text-xs font-bold text-rose-300 ring-1 ring-rose-400/30">
+                                            <span class="h-2 w-2 rounded-full bg-rose-400"></span>
+                                            Cerrada
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-4">
+                                    <span class="font-display text-base font-black text-scae-light">{{ sesion.asistencias.count }}</span>
+                                    <span class="text-xs text-scae-ghost/60">alumno(s)</span>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <a href="{% url 'asistencia:sesion_detalle' sesion.pk %}"
+                                           class="inline-flex items-center gap-1.5 rounded-full bg-scae-purple/25 px-4 py-2 text-xs font-bold text-scae-light ring-1 ring-scae-light/30 transition-all duration-300 hover:bg-scae-purple/40 hover:glow-purple">
+                                            Abrir <span>&#8599;</span>
+                                        </a>
+                                        <form method="post"
+                                              action="{% url 'asistencia:eliminar_sesion' sesion.pk %}"
+                                              onsubmit="return confirm('⚠ ACCIÓN IRREVERSIBLE: ¿Eliminar la sesión {{ sesion.pin }} de {{ sesion.curso.nombre }} y TODAS sus {{ sesion.asistencias.count }} asistencia(s)?');">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    title="Eliminar sesión"
+                                                    aria-label="Eliminar sesión {{ sesion.pin }}"
+                                                    class="btn-trash">
+                                                <span>&#128465;</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="px-5 py-16 text-center">
+                                    <p class="text-4xl animate-float">&#128200;</p>
+                                    <p class="mt-4 font-display text-sm font-bold uppercase tracking-widest text-scae-ghost/70">
+                                        Aún no hay sesiones registradas
+                                    </p>
+                                    <p class="mt-1 text-xs text-scae-ghost/50">
+                                        Usa el panel de control para iniciar tu primera sesión de clase.
+                                    </p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ZONA DE PELIGRO ==================== -->
+    <div class="danger-zone mt-12 animate-fade-up delay-200">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-rose-600 to-fuchsia-700 text-2xl shadow-lg glow-danger">
+                    &#9888;
+                </div>
+                <div>
+                    <h2 class="font-display text-xl font-black tracking-widest text-rose-400 neon-danger-text">ZONA DE PELIGRO</h2>
+                    <p class="text-xs font-bold uppercase tracking-widest text-rose-300/70">
+                        Acciones irreversibles · mantenimiento preventivo de datos
+                    </p>
+                </div>
+            </div>
+            <span class="danger-badge">&#9940; SIN RETORNO</span>
+        </div>
+
+        <p class="mt-5 max-w-2xl text-sm leading-relaxed text-scae-ghost/70">
+            Esta sección permite <strong class="text-rose-300">gestionar totalmente los datos</strong> del sistema:
+            eliminar sesiones con todas sus asistencias vinculadas (cascada) o eliminar registros puntuales.
+            La opción <strong class="text-rose-300">"Vaciar todo"</strong> borra la tabla de asistencias,
+            limpia el caché de Django y expira las sesiones de usuario activas para limpiar cookies del navegador.
+        </p>
+
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+            <div class="danger-zone-card p-6">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h3 class="font-display text-sm font-black uppercase tracking-widest text-rose-300 neon-danger-text">Vaciar sistema completo</h3>
+                        <p class="mt-2 text-xs leading-relaxed text-scae-ghost/60">
+                            Elimina todas las asistencias registradas, vacía la caché de Django y
+                            expira las sesiones de usuario actuales (cookies limpiadas).
+                        </p>
+                    </div>
+                </div>
+                <form method="post"
+                      action="{% url 'asistencia:limpiar_sistema' %}"
+                      class="mt-5"
+                      onsubmit="return confirm('⚠ PELIGRO TOTAL: ¿Vaciar TODAS las asistencias, limpiar la caché y expirar todas las sesiones de usuario? Esta acción NO se puede deshacer.');">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="btn-danger w-full">
+                        &#128465; VACIAR SISTEMA (OPCIÓN NUCLEAR)
+                    </button>
+                </form>
+            </div>
+
+            <div class="danger-zone-card p-6">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h3 class="font-display text-sm font-black uppercase tracking-widest text-rose-300 neon-danger-text">Gestión por sesión</h3>
+                        <p class="mt-2 text-xs leading-relaxed text-scae-ghost/60">
+                            Cada fila del historial incluye un botón de papelera para eliminar la sesión
+                            y, en cascada, todas sus asistencias. Usa el botón con confirmación previa.
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-5 flex flex-wrap gap-3">
+                    <a href="#historial-sesiones"
+                       class="inline-flex items-center gap-2 rounded-full bg-rose-500/10 px-5 py-3 text-xs font-bold text-rose-300 ring-1 ring-rose-400/40 transition-all duration-300 hover:bg-rose-500/25 hover:glow-danger">
+                        &#11015; Ir al historial
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

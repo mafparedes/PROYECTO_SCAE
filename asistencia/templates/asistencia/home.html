@@ -1,0 +1,91 @@
+{% extends "asistencia/base.html" %}
+
+{% block title %}SCAE | Inicio{% endblock %}
+
+{% block content %}
+<section class="relative grid items-center gap-12 py-12 lg:grid-cols-2 lg:py-20">
+
+    <div class="animate-fade-up">
+        <span class="inline-flex items-center gap-2 rounded-full bg-scae-purple/15 px-4 py-1.5 font-display text-[11px] font-bold uppercase tracking-widest text-scae-light ring-1 ring-scae-purple/40">
+            <span class="h-2 w-2 animate-pulse rounded-full bg-scae-light"></span>
+            Proyecto de innovación tecnológica
+        </span>
+
+        <h1 class="mt-6 font-display text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+            Asistencias en<br>
+            <span class="text-gradient">tiempo real</span>,<br>
+            sin planillas.
+        </h1>
+
+        <p class="mt-6 max-w-xl text-base leading-relaxed text-scae-ghost/80 sm:text-lg">
+            El docente genera un <strong class="text-white">PIN único de 6 dígitos</strong> por sesión de clase.
+            El estudiante lo ingresa junto a su DNI y su asistencia queda registrada al instante.
+            Adiós al papel, a la suplantación y a los errores.
+        </p>
+
+        <div class="mt-10 flex flex-wrap items-center gap-4">
+            <a href="{% url 'asistencia:registrar' %}"
+               class="inline-flex items-center gap-3 rounded-4xl btn-neon px-8 py-4 text-base font-bold text-white">
+                <span class="text-xl">&#127919;</span>
+                Registrar mi asistencia
+            </a>
+            <a href="{% url 'asistencia:docente' %}"
+               class="inline-flex items-center gap-3 rounded-4xl bg-white/5 px-8 py-4 text-base font-bold text-scae-white ring-1 ring-scae-light/25 transition-all duration-300 hover:-translate-y-1 hover:bg-white/10 hover:ring-scae-light/60 hover:glow-purple">
+                <span class="text-xl">&#128188;</span>
+                Panel del docente
+            </a>
+        </div>
+
+        <div class="mt-12 grid max-w-md grid-cols-3 gap-4">
+            <div class="rounded-3xl glass-card p-4 text-center">
+                <p class="font-display text-2xl font-black text-scae-light">PIN</p>
+                <p class="mt-1 text-[11px] uppercase tracking-wider text-scae-ghost/70">por sesión</p>
+            </div>
+            <div class="rounded-3xl glass-card p-4 text-center">
+                <p class="font-display text-2xl font-black text-scae-light">1</p>
+                <p class="mt-1 text-[11px] uppercase tracking-wider text-scae-ghost/70">registro por alumno</p>
+            </div>
+            <div class="rounded-3xl glass-card p-4 text-center">
+                <p class="font-display text-2xl font-black text-scae-light">0</p>
+                <p class="mt-1 text-[11px] uppercase tracking-wider text-scae-ghost/70">papel utilizado</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+        {% for tarjeta in tarjetas %}
+        <div class="rounded-4xl glass-card p-7 transition-all duration-300 hover:-translate-y-2 {% cycle '' 'sm:mt-10' %}" style="animation-delay: {{ forloop.counter0 }}00ms">
+            <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-scae-purple to-scae-violet text-2xl shadow-lg glow-purple">
+                {{ tarjeta.icono|safe }}
+            </div>
+            <h3 class="mt-6 font-display text-lg font-bold tracking-wide text-white">{{ tarjeta.titulo }}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-scae-ghost/75">{{ tarjeta.descripcion }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mt-20 rounded-4xl glass-card relative overflow-hidden p-8 text-center sm:p-12 scanline">
+    <div class="pointer-events-none absolute inset-0 -z-0 bg-gradient-to-br from-scae-purple/15 to-transparent"></div>
+    <div class="relative z-10">
+        <p class="font-display text-xs font-bold uppercase tracking-[0.3em] text-scae-light">¿Cómo funciona?</p>
+        <div class="mt-8 grid gap-6 text-left sm:grid-cols-3">
+            <div>
+                <span class="font-display text-3xl font-black text-gradient">01</span>
+                <h4 class="mt-2 font-display text-base font-bold text-white">El docente inicia sesión</h4>
+                <p class="mt-1 text-sm text-scae-ghost/75">Genera un PIN de 6 dígitos para la unidad didáctica y lo proyecta en clase.</p>
+            </div>
+            <div>
+                <span class="font-display text-3xl font-black text-gradient">02</span>
+                <h4 class="mt-2 font-display text-base font-bold text-white">El estudiante ingresa</h4>
+                <p class="mt-1 text-sm text-scae-ghost/75">Desde su celular escribe el PIN y su DNI. El sistema valida su identidad.</p>
+            </div>
+            <div>
+                <span class="font-display text-3xl font-black text-gradient">03</span>
+                <h4 class="mt-2 font-display text-base font-bold text-white">Se registra la asistencia</h4>
+                <p class="mt-1 text-sm text-scae-ghost/75">La asistencia queda guardada con fecha y hora. El docente exporta reportes en CSV.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
